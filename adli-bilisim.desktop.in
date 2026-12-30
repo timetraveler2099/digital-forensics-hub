@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Adli Bilişim Merkezi
+GenericName=Digital Forensics Hub
+Comment=Kali ve Linux adli bilişim araçları başlatıcısı
+Exec=/usr/bin/python3 __INSTALL_DIR__/app.py
+Icon=drive-harddisk
+Terminal=false
+Categories=System;Security;
