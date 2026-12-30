@@ -110,7 +110,7 @@ sudo apt-get install -y python3-pyqt6
 
 ### 2. Depoyu Klonlayın ve Kurulum Betiğini Çalıştırın
 ```bash
-git clone https://github.com/muthisansiklopedi/adli-bilisim-merkezi.git
+git clone https://github.com/timetraveler2099/adli-bilisim-merkezi.git
 cd adli-bilisim-merkezi
 ./install.sh
 ```
