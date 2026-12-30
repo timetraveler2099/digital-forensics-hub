@@ -1,0 +1,100 @@
+<svg width="1200" height="360" viewBox="0 0 1200 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0e131b"/>
+      <stop offset="55%" stop-color="#12171f"/>
+      <stop offset="100%" stop-color="#161d28"/>
+    </linearGradient>
+    <radialGradient id="amberGlow" cx="220" cy="180" r="185" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d2843c" stop-opacity="0.26"/>
+      <stop offset="55%" stop-color="#b06a2c" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#12171f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mintGlow" cx="1020" cy="280" r="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5fd3a6" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#12171f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accentBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d2843c"/>
+      <stop offset="65%" stop-color="#b06a2c"/>
+      <stop offset="100%" stop-color="#5fd3a6"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#222d3c" stroke-width="0.7" stroke-opacity="0.6"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="360" rx="16" fill="url(#bg)"/>
+  <rect width="1200" height="360" rx="16" fill="url(#grid)"/>
+  <rect width="1200" height="360" rx="16" fill="url(#amberGlow)"/>
+  <rect width="1200" height="360" rx="16" fill="url(#mintGlow)"/>
+  <rect x="1.5" y="1.5" width="1197" height="357" rx="15" stroke="#2c3746" stroke-width="1.5"/>
+
+  <!-- Subtle hex dump telemetry background -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" fill="#324256" opacity="0.55">
+    <text x="860" y="54">0000: 53 4C 45 55 54 48 20 4B 49 54 00 20 33 33</text>
+    <text x="860" y="70">0010: 46 4F 52 45 4E 53 49 43 53 20 48 55 42 0A</text>
+    <text x="860" y="86">0020: 53 48 41 32 35 36 20 56 45 52 49 46 49 45</text>
+    <text x="860" y="308">0xE01: WRITE_BLOCKER=ON  ROOT=DENIED  PORTS=0</text>
+    <text x="860" y="324">0xFF0: UMASK=0077  LOCAL_ONLY=TRUE  PYQT6=OK</text>
+  </g>
+
+  <!-- Left Shield + Hard Drive Platter + Magnifying Glass Emblem -->
+  <g transform="translate(220, 180)">
+    <circle r="118" stroke="#2c3746" stroke-width="1.4" stroke-dasharray="5 8"/>
+    <!-- Shield outline -->
+    <path d="M 0 -92 L 76 -62 L 76 6 C 76 56 42 86 0 102 C -42 86 -76 56 -76 6 L -76 -62 Z"
+          fill="#161e29" stroke="#d2843c" stroke-width="3"/>
+    <path d="M 0 -80 L 64 -54 L 64 4 C 64 48 35 74 0 88 C -35 74 -64 48 -64 4 L -64 -54 Z"
+          fill="none" stroke="#35455a" stroke-width="1.2"/>
+
+    <!-- Hard Drive Platter inside shield -->
+    <rect x="-38" y="-44" width="76" height="90" rx="8" fill="#1a2432" stroke="#9fb0c3" stroke-width="2"/>
+    <circle cx="0" cy="-6" r="24" fill="#12171f" stroke="#dfe6ee" stroke-width="2"/>
+    <circle cx="0" cy="-6" r="14" fill="none" stroke="#5fd3a6" stroke-width="1.5" stroke-dasharray="18 8"/>
+    <circle cx="0" cy="-6" r="5" fill="#d2843c"/>
+    <!-- Read/Write Actuator Arm -->
+    <path d="M -22 30 L -4 10" stroke="#d2843c" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="-22" cy="30" r="4" fill="#9fb0c3"/>
+    <!-- Status LEDs -->
+    <circle cx="24" cy="32" r="3.2" fill="#5fd3a6"/>
+    <circle cx="12" cy="32" r="3.2" fill="#d2843c"/>
+
+    <!-- Magnifying Glass overlay bottom-right -->
+    <circle cx="34" cy="36" r="21" fill="#12171f" fill-opacity="0.92" stroke="#d2843c" stroke-width="3"/>
+    <circle cx="34" cy="36" r="13" fill="none" stroke="#5fd3a6" stroke-width="1.5" stroke-opacity="0.8"/>
+    <line x1="49" y1="51" x2="68" y2="70" stroke="#d2843c" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Right Title & Badges -->
+  <g transform="translate(384, 78)">
+    <!-- Pill -->
+    <rect x="0" y="0" width="236" height="28" rx="14" fill="#1a252c" stroke="#2d574c" stroke-width="1.2"/>
+    <circle cx="16" cy="14" r="4" fill="#5fd3a6"/>
+    <text x="30" y="18.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#5fd3a6" letter-spacing="1.2">v1.0.0  •  OPEN SOURCE</text>
+
+    <!-- Main Heading -->
+    <text x="0" y="92" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="56" font-weight="800" fill="#f0f6fc" letter-spacing="-0.8">Digital Forensics Hub</text>
+
+    <!-- Subtitle -->
+    <text x="2" y="130" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#9fb0c3">Local PyQt6 Forensics Tool Launcher for Kali &amp; Linux</text>
+
+    <!-- Divider -->
+    <rect x="0" y="150" width="670" height="2.5" rx="1.25" fill="url(#accentBar)"/>
+
+    <!-- Feature chips -->
+    <g transform="translate(0, 174)">
+      <rect x="0" y="0" width="142" height="30" rx="6" fill="#1a212c" stroke="#2c3746"/>
+      <text x="15" y="19.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="600" fill="#d2843c">33 TOOLS</text>
+
+      <rect x="154" y="0" width="154" height="30" rx="6" fill="#1a212c" stroke="#2c3746"/>
+      <text x="169" y="19.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="600" fill="#dfe6ee">7 CATEGORIES</text>
+
+      <rect x="320" y="0" width="156" height="30" rx="6" fill="#1a212c" stroke="#2c3746"/>
+      <text x="335" y="19.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="600" fill="#5fd3a6">ZERO PORTS</text>
+
+      <rect x="488" y="0" width="182" height="30" rx="6" fill="#1a212c" stroke="#2c3746"/>
+      <text x="503" y="19.5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5" font-weight="600" fill="#9fb0c3">NON-ROOT SAFE</text>
+    </g>
+  </g>
+</svg>

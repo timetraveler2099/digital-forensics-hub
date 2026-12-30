@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Adli Bilişim Merkezi — Kali adli bilişim araçları için yerel başlatıcı.
-Ağ portu açmaz, root olarak çalışmaz. Araçlar bir terminalde başlatılır;
-sudo gerektirenler parolayı terminalde sizden ister."""
+"""Digital Forensics Hub — Local launcher for Kali & Linux digital forensics tools.
+Opens no network ports and refuses to run as root. CLI tools launch inside an
+interactive terminal; commands requiring sudo prompt for your password there."""
 import os
 import shlex
 import shutil
 import subprocess
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 from PyQt6.QtCore import Qt, QEvent
@@ -15,175 +15,175 @@ from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (
     QAbstractItemView, QApplication, QComboBox, QFormLayout, QFrame, QHBoxLayout,
     QHeaderView, QLabel, QLineEdit, QListWidget, QMainWindow, QMessageBox,
-    QPushButton, QSplitter, QStackedWidget, QTableWidget, QTableWidgetItem,
+    QPushButton, QSplitter, QTableWidget, QTableWidgetItem,
     QVBoxLayout, QWidget,
 )
 
-APP_ADI = "Adli Bilişim Merkezi"
+APP_NAME = "Digital Forensics Hub"
 
 
 @dataclass(frozen=True)
-class Arac:
+class Tool:
     id: str
-    ad: str
-    ikili: str          # çalıştırılabilir komut adı (which ile aranır)
-    kategori: str
-    aciklama: str
-    ornekler: list       # (etiket, komut)
-    gui: bool = False    # grafik uygulama (terminalsiz başlat)
-    sudo: bool = False    # yönetici yetkisi gerekir
-    paket: str = ""      # apt paket adı (ikiliden farklıysa)
+    name: str
+    binary: str          # executable name checked via PATH / sbin
+    category: str
+    description: str
+    examples: list       # list of (label, command)
+    gui: bool = False    # GUI application (launch without terminal)
+    sudo: bool = False   # requires elevated privileges
+    package: str = ""    # apt package name if different from binary
 
-    def yol(self):
-        p = shutil.which(self.ikili)
+    def path(self):
+        p = shutil.which(self.binary)
         if p:
             return p
         for d in ("/usr/sbin", "/sbin", "/usr/local/sbin", "/usr/local/bin"):
-            c = Path(d) / self.ikili
+            c = Path(d) / self.binary
             if c.exists() and os.access(c, os.X_OK):
                 return str(c)
         return None
 
-    def apt_paketi(self):
-        return self.paket or self.ikili
+    def apt_package(self):
+        return self.package or self.binary
 
 
-KATEGORILER = [
-    "Disk & İmaj Alma",
-    "Dosya Sistemi (Sleuth Kit)",
-    "Dosya Kurtarma & Oyma",
-    "Dosya & Metaveri",
-    "Hash & Bütünlük",
-    "Kötü Amaçlı Yazılım & Kural",
-    "Windows & Tarayıcı Yapıları",
+CATEGORIES = [
+    "Disk & Imaging",
+    "File System (Sleuth Kit)",
+    "File Recovery & Carving",
+    "Files & Metadata",
+    "Hashing & Integrity",
+    "Malware & Rules",
+    "Windows & Browser Artifacts",
 ]
 
-ARACLAR = [
-    # --- Disk & İmaj Alma ---
-    Arac("guymager", "Guymager", "guymager", "Disk & İmaj Alma",
-         "Grafik disk imajlama aracı. Bir diski adli imaj (dd/E01) olarak, doğrulama hash'iyle kopyalar.",
-         [("Guymager'ı başlat", "guymager")], gui=True, sudo=True),
-    Arac("dc3dd", "dc3dd", "dc3dd", "Disk & İmaj Alma",
-         "Hash doğrulamalı, ilerleme gösteren gelişmiş dd; adli imaj almada tercih edilir.",
-         [("Diski imaja al (örnek: önce kaynağı /dev/sdX ile değiştirin)",
-           "sudo dc3dd if=/dev/sdX of=imaj.dd hash=sha256 log=imaj.log")], sudo=True),
-    Arac("dcfldd", "dcfldd", "dcfldd", "Disk & İmaj Alma",
-         "Anlık hash hesaplayan dd türevi; imaj alırken bütünlüğü doğrular.",
-         [("Diski imaja al (kaynağı /dev/sdX ile değiştirin)",
-           "sudo dcfldd if=/dev/sdX of=imaj.dd hash=sha256 hashlog=imaj.hash")], sudo=True),
-    Arac("ddrescue", "GNU ddrescue", "ddrescue", "Disk & İmaj Alma",
-         "Hasarlı/okunamayan diskten mümkün olan en çok veriyi kurtararak imaj alır.",
-         [("Hasarlı diskten imaj al (kaynağı /dev/sdX ile değiştirin)",
-           "sudo ddrescue -d -r3 /dev/sdX imaj.dd imaj.map")], sudo=True, paket="gddrescue"),
-    Arac("ewfacquire", "EWF Araçları (E01)", "ewfacquire", "Disk & İmaj Alma",
-         "EnCase E01 formatında sıkıştırmalı, doğrulamalı adli imaj alır.",
-         [("E01 imaj al (kaynağı /dev/sdX ile değiştirin)", "sudo ewfacquire /dev/sdX")],
-         sudo=True, paket="ewf-tools"),
-    Arac("mmls", "mmls (bölüm tablosu)", "mmls", "Disk & İmaj Alma",
-         "Bir disk/imaj içindeki bölüm düzenini (başlangıç sektörleri dahil) listeler.",
-         [("İmajın bölümlerini göster", "mmls imaj.dd")], paket="sleuthkit"),
+TOOLS = [
+    # --- Disk & Imaging ---
+    Tool("guymager", "Guymager", "guymager", "Disk & Imaging",
+         "Graphical forensic disk imager. Captures raw/E01 disk images with verification hashes.",
+         [("Launch Guymager", "guymager")], gui=True, sudo=True),
+    Tool("dc3dd", "dc3dd", "dc3dd", "Disk & Imaging",
+         "Forensically enhanced dd with on-the-fly hashing and progress reporting.",
+         [("Acquire disk image (replace /dev/sdX with source device)",
+           "sudo dc3dd if=/dev/sdX of=image.dd hash=sha256 log=image.log")], sudo=True),
+    Tool("dcfldd", "dcfldd", "dcfldd", "Disk & Imaging",
+         "Forensic dd variant that computes hashes inline during acquisition.",
+         [("Acquire disk image (replace /dev/sdX with source device)",
+           "sudo dcfldd if=/dev/sdX of=image.dd hash=sha256 hashlog=image.hash")], sudo=True),
+    Tool("ddrescue", "GNU ddrescue", "ddrescue", "Disk & Imaging",
+         "Data recovery imager designed to rescue maximum data from damaged/failing drives.",
+         [("Image failing drive (replace /dev/sdX with source device)",
+           "sudo ddrescue -d -r3 /dev/sdX image.dd image.map")], sudo=True, package="gddrescue"),
+    Tool("ewfacquire", "EWF Tools (E01)", "ewfacquire", "Disk & Imaging",
+         "Acquires compressed, hash-verified forensic images in EnCase E01 format.",
+         [("Acquire E01 image (replace /dev/sdX with source device)", "sudo ewfacquire /dev/sdX")],
+         sudo=True, package="ewf-tools"),
+    Tool("mmls", "mmls (partition table)", "mmls", "Disk & Imaging",
+         "Displays the partition layout of a disk or image, including starting sector offsets.",
+         [("Show image partitions", "mmls image.dd")], package="sleuthkit"),
 
-    # --- Dosya Sistemi (Sleuth Kit) ---
-    Arac("fls", "fls (dosya listesi)", "fls", "Dosya Sistemi (Sleuth Kit)",
-         "Bir dosya sistemindeki dosya ve dizinleri, silinmiş olanlar dahil listeler.",
-         [("Silinenler dahil tüm dosyaları listele", "fls -r -p imaj.dd"),
-          ("Yalnızca silinmiş dosyalar", "fls -r -d imaj.dd")], paket="sleuthkit"),
-    Arac("icat", "icat (dosya çıkar)", "icat", "Dosya Sistemi (Sleuth Kit)",
-         "Inode numarasından dosya içeriğini çıkarır (silinmiş dosyaları kurtarmak için).",
-         [("Belirli inode'u dosyaya yaz", "icat imaj.dd 12345 > kurtarilan.bin")], paket="sleuthkit"),
-    Arac("fsstat", "fsstat", "fsstat", "Dosya Sistemi (Sleuth Kit)",
-         "Dosya sistemi türü, blok boyutu ve düzeni hakkında ayrıntılı bilgi verir.",
-         [("Dosya sistemi bilgisi", "fsstat imaj.dd")], paket="sleuthkit"),
-    Arac("mactime", "mactime (zaman çizelgesi)", "mactime", "Dosya Sistemi (Sleuth Kit)",
-         "fls/ils çıktısından dosya zaman damgası (MAC) çizelgesi üretir.",
-         [("Önce gövde dosyası üret, sonra çizelge",
-           "fls -r -m / imaj.dd > govde.txt && mactime -b govde.txt")], paket="sleuthkit"),
-    Arac("tsk_recover", "tsk_recover", "tsk_recover", "Dosya Sistemi (Sleuth Kit)",
-         "Bir imajdan ayrılmış (silinmiş) dosyaları bir klasöre kurtarır.",
-         [("Silinen dosyaları klasöre kurtar", "tsk_recover imaj.dd kurtarilan/")], paket="sleuthkit"),
-    Arac("autopsy", "Autopsy", "autopsy", "Dosya Sistemi (Sleuth Kit)",
-         "Sleuth Kit için web tabanlı grafik arayüz; vaka yönetimi ve inceleme sağlar.",
-         [("Autopsy sunucusunu başlat (tarayıcıda açılır)", "autopsy")], gui=True),
+    # --- File System (Sleuth Kit) ---
+    Tool("fls", "fls (file listing)", "fls", "File System (Sleuth Kit)",
+         "Lists files and directories in a file system image, including deleted entries.",
+         [("List all files including deleted", "fls -r -p image.dd"),
+          ("List deleted files only", "fls -r -d image.dd")], package="sleuthkit"),
+    Tool("icat", "icat (extract inode)", "icat", "File System (Sleuth Kit)",
+         "Extracts file contents by inode number (ideal for recovering deleted files).",
+         [("Extract specific inode to file", "icat image.dd 12345 > recovered.bin")], package="sleuthkit"),
+    Tool("fsstat", "fsstat", "fsstat", "File System (Sleuth Kit)",
+         "Displays detailed file system type, block size, and structural metadata.",
+         [("Show file system details", "fsstat image.dd")], package="sleuthkit"),
+    Tool("mactime", "mactime (timeline)", "mactime", "File System (Sleuth Kit)",
+         "Generates an ASCII MAC timestamp timeline from fls/ils bodyfile output.",
+         [("Generate bodyfile and build timeline",
+           "fls -r -m / image.dd > body.txt && mactime -b body.txt")], package="sleuthkit"),
+    Tool("tsk_recover", "tsk_recover", "tsk_recover", "File System (Sleuth Kit)",
+         "Recovers unallocated (deleted) files from a forensic image into a directory.",
+         [("Recover deleted files to folder", "tsk_recover image.dd recovered/")], package="sleuthkit"),
+    Tool("autopsy", "Autopsy", "autopsy", "File System (Sleuth Kit)",
+         "Web-based graphical interface for The Sleuth Kit with case management and analysis.",
+         [("Start Autopsy server (opens in browser)", "autopsy")], gui=True),
 
-    # --- Dosya Kurtarma & Oyma ---
-    Arac("photorec", "PhotoRec", "photorec", "Dosya Kurtarma & Oyma",
-         "Dosya sistemi bozuk olsa bile imza tabanlı dosya kurtarma (etkileşimli).",
-         [("PhotoRec'i başlat", "photorec")]),
-    Arac("testdisk", "TestDisk", "testdisk", "Dosya Kurtarma & Oyma",
-         "Kaybolan bölümleri ve önyükleme kayıtlarını kurtarır (etkileşimli).",
-         [("TestDisk'i başlat", "testdisk")]),
-    Arac("foremost", "Foremost", "foremost", "Dosya Kurtarma & Oyma",
-         "Dosya başlık/altlık imzalarına göre veri oyar (file carving).",
-         [("İmajdan dosya oy", "foremost -i imaj.dd -o cikti/")]),
-    Arac("scalpel", "Scalpel", "scalpel", "Dosya Kurtarma & Oyma",
-         "Yapılandırılabilir, hızlı dosya oyma aracı.",
-         [("İmajdan dosya oy", "scalpel imaj.dd -o cikti/")]),
-    Arac("magicrescue", "Magic Rescue", "magicrescue", "Dosya Kurtarma & Oyma",
-         "Sihirli bayt kalıplarıyla aygıttan dosya kurtarır.",
-         [("Aygıttan jpeg kurtar", "magicrescue -r jpeg-jfif -d cikti/ imaj.dd")]),
-    Arac("bulk_extractor", "bulk_extractor", "bulk_extractor", "Dosya Kurtarma & Oyma",
-         "Bir imajdan e-posta, URL, kart numarası gibi verileri dosya sistemini ayrıştırmadan çıkarır.",
-         [("İmajdan toplu çıkarım", "bulk_extractor -o cikti/ imaj.dd")], paket="bulk-extractor"),
-    Arac("extundelete", "extundelete", "extundelete", "Dosya Kurtarma & Oyma",
-         "ext3/ext4 dosya sisteminde silinmiş dosyaları kurtarır.",
-         [("Silinen tüm dosyaları kurtar", "sudo extundelete /dev/sdX1 --restore-all")], sudo=True),
+    # --- File Recovery & Carving ---
+    Tool("photorec", "PhotoRec", "photorec", "File Recovery & Carving",
+         "Signature-based file recovery even from severely damaged file systems (interactive).",
+         [("Launch PhotoRec", "photorec")]),
+    Tool("testdisk", "TestDisk", "testdisk", "File Recovery & Carving",
+         "Recovers lost partitions and repairs non-booting disks (interactive).",
+         [("Launch TestDisk", "testdisk")]),
+    Tool("foremost", "Foremost", "foremost", "File Recovery & Carving",
+         "Carves files from raw images using header and footer signatures.",
+         [("Carve files from image", "foremost -i image.dd -o output/")]),
+    Tool("scalpel", "Scalpel", "scalpel", "File Recovery & Carving",
+         "Fast, configurable file carver for disk images.",
+         [("Carve files from image", "scalpel image.dd -o output/")]),
+    Tool("magicrescue", "Magic Rescue", "magicrescue", "File Recovery & Carving",
+         "Scans block devices and images for magic byte patterns to recover files.",
+         [("Recover JPEGs from image", "magicrescue -r jpeg-jfif -d output/ image.dd")]),
+    Tool("bulk_extractor", "bulk_extractor", "bulk_extractor", "File Recovery & Carving",
+         "Extracts emails, URLs, credit card numbers, and artifacts without parsing the file system.",
+         [("Run bulk extraction on image", "bulk_extractor -o output/ image.dd")], package="bulk-extractor"),
+    Tool("extundelete", "extundelete", "extundelete", "File Recovery & Carving",
+         "Recovers deleted files from ext3/ext4 partitions using journal metadata.",
+         [("Restore all deleted files", "sudo extundelete /dev/sdX1 --restore-all")], sudo=True),
 
-    # --- Dosya & Metaveri ---
-    Arac("exiftool", "ExifTool", "exiftool", "Dosya & Metaveri",
-         "Resim, belge ve medya dosyalarındaki metaveriyi (GPS, cihaz, tarih) okur/yazar.",
-         [("Dosyanın tüm metaverisini göster", "exiftool resim.jpg"),
-          ("Klasördeki GPS bilgilerini listele", "exiftool -gps:all -r klasor/")]),
-    Arac("binwalk", "Binwalk", "binwalk", "Dosya & Metaveri",
-         "İkili/firmware dosyalarındaki gömülü dosya ve verileri bulur ve çıkarır.",
-         [("Gömülü içerikleri tara", "binwalk firmware.bin"),
-          ("Gömülü içerikleri çıkar", "binwalk -e firmware.bin")]),
-    Arac("xxd", "xxd (hex döküm)", "xxd", "Dosya & Metaveri",
-         "Bir dosyanın onaltılık (hex) dökümünü gösterir.",
-         [("İlk 256 baytı hex göster", "xxd -l 256 dosya.bin")]),
-    Arac("strings", "strings", "strings", "Dosya & Metaveri",
-         "İkili bir dosyadaki okunabilir metin dizilerini çıkarır.",
-         [("En az 6 karakterlik dizileri göster", "strings -n 6 dosya.bin")], paket="binutils"),
-    Arac("hexedit", "hexedit", "hexedit", "Dosya & Metaveri",
-         "Terminalde dosyaları onaltılık olarak görüntüleyip düzenler.",
-         [("Dosyayı hex düzenleyicide aç", "hexedit dosya.bin")]),
+    # --- Files & Metadata ---
+    Tool("exiftool", "ExifTool", "exiftool", "Files & Metadata",
+         "Reads and writes metadata (GPS, camera/device info, timestamps) in images and documents.",
+         [("Show all file metadata", "exiftool photo.jpg"),
+          ("List GPS coordinates recursively", "exiftool -gps:all -r folder/")]),
+    Tool("binwalk", "Binwalk", "binwalk", "Files & Metadata",
+         "Analyzes and extracts embedded files and executable code from firmware/binary images.",
+         [("Scan for embedded content", "binwalk firmware.bin"),
+          ("Extract embedded content", "binwalk -e firmware.bin")]),
+    Tool("xxd", "xxd (hex dump)", "xxd", "Files & Metadata",
+         "Creates a hexadecimal dump of a file or binary stream.",
+         [("Show first 256 bytes in hex", "xxd -l 256 file.bin")]),
+    Tool("strings", "strings", "strings", "Files & Metadata",
+         "Extracts printable text sequences from binary files.",
+         [("Show strings of at least 6 chars", "strings -n 6 file.bin")], package="binutils"),
+    Tool("hexedit", "hexedit", "hexedit", "Files & Metadata",
+         "Views and edits files in hexadecimal or ASCII directly in the terminal.",
+         [("Open file in hex editor", "hexedit file.bin")]),
 
-    # --- Hash & Bütünlük ---
-    Arac("md5deep", "md5deep/hashdeep", "md5deep", "Hash & Bütünlük",
-         "Dosyaları özyinelemeli hash'ler, bilinen hash kümeleriyle karşılaştırır.",
-         [("Klasörü özyinelemeli MD5'le", "md5deep -r klasor/"),
-          ("SHA-256 (hashdeep)", "hashdeep -r klasor/")], paket="md5deep"),
-    Arac("sha256", "sha256sum", "sha256sum", "Hash & Bütünlük",
-         "Delil dosyasının SHA-256 bütünlük özetini hesaplar.",
-         [("Dosyanın SHA-256 özeti", "sha256sum imaj.dd")], paket="coreutils"),
+    # --- Hashing & Integrity ---
+    Tool("md5deep", "md5deep / hashdeep", "md5deep", "Hashing & Integrity",
+         "Recursively hashes directory trees and audits files against known hash sets.",
+         [("Recursive MD5 hash of folder", "md5deep -r folder/"),
+          ("Recursive SHA-256 (hashdeep)", "hashdeep -r folder/")], package="md5deep"),
+    Tool("sha256", "sha256sum", "sha256sum", "Hashing & Integrity",
+         "Computes the SHA-256 cryptographic integrity digest of an evidence file.",
+         [("Compute SHA-256 digest", "sha256sum image.dd")], package="coreutils"),
 
-    # --- Kötü Amaçlı Yazılım & Kural ---
-    Arac("yara", "YARA", "yara", "Kötü Amaçlı Yazılım & Kural",
-         "Kural tabanlı kalıp eşleştirmeyle dosyalarda kötü amaçlı yazılım/gösterge arar.",
-         [("Kural dosyasıyla klasörü tara", "yara -r kurallar.yar klasor/")]),
-    Arac("chkrootkit", "chkrootkit", "chkrootkit", "Kötü Amaçlı Yazılım & Kural",
-         "Sistemde bilinen rootkit izlerini arar.",
-         [("Rootkit taraması", "sudo chkrootkit")], sudo=True),
-    Arac("clamscan", "ClamAV (clamscan)", "clamscan", "Kötü Amaçlı Yazılım & Kural",
-         "Dosya ve klasörleri virüs imzalarıyla tarar.",
-         [("Klasörü özyinelemeli tara", "clamscan -r --infected klasor/")], paket="clamav"),
+    # --- Malware & Rules ---
+    Tool("yara", "YARA", "yara", "Malware & Rules",
+         "Pattern-matching engine for identifying malware families and IOCs with custom rules.",
+         [("Scan directory with YARA rules", "yara -r rules.yar folder/")]),
+    Tool("chkrootkit", "chkrootkit", "chkrootkit", "Malware & Rules",
+         "Checks the local system for known rootkit signatures and anomalies.",
+         [("Run rootkit check", "sudo chkrootkit")], sudo=True),
+    Tool("clamscan", "ClamAV (clamscan)", "clamscan", "Malware & Rules",
+         "Scans files and directories against antivirus malware signatures.",
+         [("Recursively scan for infected files", "clamscan -r --infected folder/")], package="clamav"),
 
-    # --- Windows & Tarayıcı Yapıları ---
-    Arac("regripper", "RegRipper", "regripper", "Windows & Tarayıcı Yapıları",
-         "Windows kayıt defteri (registry) kovanlarından adli değer taşıyan verileri çıkarır.",
-         [("Bir kovanı işle", "regripper -r NTUSER.DAT -f ntuser")], paket="regripper"),
-    Arac("pasco", "pasco (IE geçmişi)", "pasco", "Windows & Tarayıcı Yapıları",
-         "Internet Explorer index.dat geçmiş dosyalarını çözümler.",
-         [("index.dat'ı CSV olarak çöz", "pasco index.dat > gecmis.csv")]),
-    Arac("vinetto", "Vinetto (Thumbs.db)", "vinetto", "Windows & Tarayıcı Yapıları",
-         "Windows Thumbs.db küçük resim önbelleğinden görselleri çıkarır.",
-         [("Thumbs.db içeriğini çıkar", "vinetto -o cikti/ Thumbs.db")]),
-    Arac("dumpzilla", "Dumpzilla", "dumpzilla", "Windows & Tarayıcı Yapıları",
-         "Firefox profilinden geçmiş, çerez, indirme ve form verilerini çıkarır.",
-         [("Firefox profilini incele", "dumpzilla ~/.mozilla/firefox/PROFIL.default")]),
+    # --- Windows & Browser Artifacts ---
+    Tool("regripper", "RegRipper", "regripper", "Windows & Browser Artifacts",
+         "Extracts forensic artifacts from Windows Registry hives using modular plugins.",
+         [("Parse a registry hive", "regripper -r NTUSER.DAT -f ntuser")], package="regripper"),
+    Tool("pasco", "pasco (IE history)", "pasco", "Windows & Browser Artifacts",
+         "Parses Internet Explorer index.dat browsing history files into structured output.",
+         [("Export index.dat to CSV", "pasco index.dat > history.csv")]),
+    Tool("vinetto", "Vinetto (Thumbs.db)", "vinetto", "Windows & Browser Artifacts",
+         "Extracts cached thumbnail images and metadata from Windows Thumbs.db files.",
+         [("Extract Thumbs.db contents", "vinetto -o output/ Thumbs.db")]),
+    Tool("dumpzilla", "Dumpzilla", "dumpzilla", "Windows & Browser Artifacts",
+         "Extracts history, cookies, downloads, and form data from Firefox profiles.",
+         [("Inspect Firefox profile", "dumpzilla ~/.mozilla/firefox/PROFILE.default")]),
 ]
 
 
-STIL = """
+STYLE = """
 * { font-size: 10pt; }
 QWidget { background: #12171f; color: #dfe6ee; }
 QLineEdit, QComboBox, QListWidget, QTableWidget {
@@ -195,252 +195,252 @@ QTableWidget::item:selected, QListWidget::item:selected { background: #7a4722; c
 QHeaderView::section { background: #1a212c; border: 0; border-bottom: 1px solid #2c3746; padding: 6px; color: #9fb0c3; }
 QPushButton { background: #263242; border: 1px solid #35455a; border-radius: 5px; padding: 6px 12px; }
 QPushButton:hover { background: #30405a; } QPushButton:disabled { color: #66758a; }
-QPushButton#ana { background: #b06a2c; border-color: #d2843c; color: #fff; font-weight: bold; }
-QPushButton#ana:hover { background: #d2843c; }
-QLabel#baslik { font-size: 15pt; font-weight: bold; } QLabel#soluk { color: #9fb0c3; }
-QLabel#hata { color: #ff8f8f; }
-QFrame#kart { background: #1a212c; border: 1px solid #2c3746; border-radius: 8px; }
-QFrame#kart QLabel, QWidget#form { background: transparent; }
+QPushButton#primary { background: #b06a2c; border-color: #d2843c; color: #fff; font-weight: bold; }
+QPushButton#primary:hover { background: #d2843c; }
+QLabel#title { font-size: 15pt; font-weight: bold; } QLabel#muted { color: #9fb0c3; }
+QLabel#error { color: #ff8f8f; }
+QFrame#card { background: #1a212c; border: 1px solid #2c3746; border-radius: 8px; }
+QFrame#card QLabel, QWidget#form { background: transparent; }
 """
 
 
-def etiket(metin="", ad=None, sar=False):
-    e = QLabel(metin)
-    e.setTextFormat(Qt.TextFormat.PlainText)
-    if ad:
-        e.setObjectName(ad)
-    e.setWordWrap(sar)
-    return e
+def make_label(text="", obj_name=None, wrap=False):
+    lbl = QLabel(text)
+    lbl.setTextFormat(Qt.TextFormat.PlainText)
+    if obj_name:
+        lbl.setObjectName(obj_name)
+    lbl.setWordWrap(wrap)
+    return lbl
 
 
-def dugme(metin, islev, ana=False):
-    d = QPushButton(metin)
-    d.clicked.connect(lambda: islev())
-    if ana:
-        d.setObjectName("ana")
-    return d
+def make_button(text, handler, primary=False):
+    btn = QPushButton(text)
+    btn.clicked.connect(lambda: handler())
+    if primary:
+        btn.setObjectName("primary")
+    return btn
 
 
-def terminalde_calistir(komut_satiri):
-    """Komutu bir terminalde çalıştırır ve bitince bekletir. Kabuk satırı metni alır."""
+def run_in_terminal(command_line):
+    """Run a shell command inside a terminal window and wait for a key press upon exit."""
     term = shutil.which("x-terminal-emulator") or shutil.which("qterminal")
     if not term:
-        raise OSError("Terminal programı bulunamadı.")
-    betik = f"{komut_satiri}; echo; read -n1 -r -p 'Kapatmak için bir tuşa basın...'"
-    satir = "bash -lc " + shlex.quote(betik)
-    subprocess.Popen([term, "-e", satir], start_new_session=True, cwd=Path.home(),
+        raise OSError("No terminal emulator found (x-terminal-emulator or qterminal).")
+    script = f"{command_line}; echo; read -n1 -r -p 'Press any key to close...'"
+    line = "bash -lc " + shlex.quote(script)
+    subprocess.Popen([term, "-e", line], start_new_session=True, cwd=Path.home(),
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-class Pencere(QMainWindow):
+class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.secili = None
-        self.setWindowTitle(APP_ADI)
+        self.selected = None
+        self.setWindowTitle(APP_NAME)
         self.resize(1120, 720)
-        kok = QWidget()
-        self.setCentralWidget(kok)
-        yer = QVBoxLayout(kok)
+        root = QWidget()
+        self.setCentralWidget(root)
+        layout = QVBoxLayout(root)
 
-        ust = QHBoxLayout()
-        ust.addWidget(etiket(APP_ADI, "baslik"))
-        self.ara = QLineEdit(placeholderText="Araç adı veya açıklama ara…", clearButtonEnabled=True)
-        self.ara.textChanged.connect(self.listele)
-        ust.addWidget(self.ara, 1)
-        self.durum = QComboBox()
-        self.durum.addItems(["Tümü", "Kurulu", "Eksik"])
-        self.durum.currentIndexChanged.connect(self.listele)
-        ust.addWidget(self.durum)
-        yer.addLayout(ust)
+        top = QHBoxLayout()
+        top.addWidget(make_label(APP_NAME, "title"))
+        self.search = QLineEdit(placeholderText="Search tool name or description…", clearButtonEnabled=True)
+        self.search.textChanged.connect(self.refresh_list)
+        top.addWidget(self.search, 1)
+        self.status_filter = QComboBox()
+        self.status_filter.addItems(["All", "Installed", "Missing"])
+        self.status_filter.currentIndexChanged.connect(self.refresh_list)
+        top.addWidget(self.status_filter)
+        layout.addLayout(top)
 
-        bol = QSplitter()
-        self.kategori = QListWidget()
-        self.kategori.addItem("Tümü")
-        for k in KATEGORILER:
-            self.kategori.addItem(k)
-        self.kategori.setCurrentRow(0)
-        self.kategori.currentRowChanged.connect(self.listele)
-        self.kategori.setMaximumWidth(260)
-        bol.addWidget(self.kategori)
+        splitter = QSplitter()
+        self.category_list = QListWidget()
+        self.category_list.addItem("All")
+        for c in CATEGORIES:
+            self.category_list.addItem(c)
+        self.category_list.setCurrentRow(0)
+        self.category_list.currentRowChanged.connect(self.refresh_list)
+        self.category_list.setMaximumWidth(260)
+        splitter.addWidget(self.category_list)
 
-        sag = QWidget()
-        syer = QVBoxLayout(sag)
-        syer.setContentsMargins(0, 0, 0, 0)
-        self.sayac = etiket(ad="soluk")
-        self.tablo = QTableWidget(0, 3)
-        self.tablo.setHorizontalHeaderLabels(["Araç", "Ne işe yarar", "Durum"])
-        self.tablo.verticalHeader().hide()
-        self.tablo.setShowGrid(False)
-        self.tablo.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self.tablo.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self.tablo.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-        bas = self.tablo.horizontalHeader()
-        bas.setSectionResizeMode(0, QHeaderView.ResizeMode.Interactive)
-        bas.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
-        bas.setSectionResizeMode(2, QHeaderView.ResizeMode.Interactive)
-        self.tablo.setColumnWidth(0, 200)
-        self.tablo.setColumnWidth(2, 90)
-        self.tablo.itemSelectionChanged.connect(self.secildi)
-        syer.addWidget(self.sayac)
-        syer.addWidget(self.tablo, 1)
+        right = QWidget()
+        rlayout = QVBoxLayout(right)
+        rlayout.setContentsMargins(0, 0, 0, 0)
+        self.counter = make_label(obj_name="muted")
+        self.table = QTableWidget(0, 3)
+        self.table.setHorizontalHeaderLabels(["Tool", "Purpose", "Status"])
+        self.table.verticalHeader().hide()
+        self.table.setShowGrid(False)
+        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        header = self.table.horizontalHeader()
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Interactive)
+        header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(2, QHeaderView.ResizeMode.Interactive)
+        self.table.setColumnWidth(0, 210)
+        self.table.setColumnWidth(2, 95)
+        self.table.itemSelectionChanged.connect(self.on_select)
+        rlayout.addWidget(self.counter)
+        rlayout.addWidget(self.table, 1)
 
-        self.kart = QFrame()
-        self.kart.setObjectName("kart")
-        kyer = QVBoxLayout(self.kart)
-        bst = QHBoxLayout()
-        self.k_ad = etiket(ad="baslik")
-        self.d_yardim = dugme("Yardım", self.yardim)
-        self.d_kur = dugme("Kur", self.kur)
-        self.d_calistir = dugme("Çalıştır", self.calistir, ana=True)
-        bst.addWidget(self.k_ad)
-        bst.addStretch()
-        for d in (self.d_yardim, self.d_kur, self.d_calistir):
-            bst.addWidget(d)
-        kyer.addLayout(bst)
-        self.k_acik = etiket(ad="soluk", sar=True)
-        kyer.addWidget(self.k_acik)
+        self.card = QFrame()
+        self.card.setObjectName("card")
+        clayout = QVBoxLayout(self.card)
+        card_top = QHBoxLayout()
+        self.card_name = make_label(obj_name="title")
+        self.btn_help = make_button("Help", self.show_help)
+        self.btn_install = make_button("Install", self.install_tool)
+        self.btn_run = make_button("Run", self.run_tool, primary=True)
+        card_top.addWidget(self.card_name)
+        card_top.addStretch()
+        for b in (self.btn_help, self.btn_install, self.btn_run):
+            card_top.addWidget(b)
+        clayout.addLayout(card_top)
+        self.card_desc = make_label(obj_name="muted", wrap=True)
+        clayout.addWidget(self.card_desc)
         form = QWidget()
         form.setObjectName("form")
-        f = QFormLayout(form)
-        f.setContentsMargins(0, 0, 0, 0)
-        self.ornek = QComboBox()
-        self.ornek.currentIndexChanged.connect(self.ornek_secildi)
-        self.komut = QLineEdit()
-        f.addRow("Hazır komut", self.ornek)
-        f.addRow("Komut", self.komut)
-        kyer.addWidget(form)
-        self.k_hata = etiket(ad="hata", sar=True)
-        kyer.addWidget(self.k_hata)
-        syer.addWidget(self.kart)
-        self.kart.hide()
-        bol.addWidget(sag)
-        bol.setStretchFactor(1, 1)
-        yer.addWidget(bol, 1)
+        flayout = QFormLayout(form)
+        flayout.setContentsMargins(0, 0, 0, 0)
+        self.preset = QComboBox()
+        self.preset.currentIndexChanged.connect(self.on_preset_selected)
+        self.command = QLineEdit()
+        flayout.addRow("Preset command", self.preset)
+        flayout.addRow("Command", self.command)
+        clayout.addWidget(form)
+        self.card_error = make_label(obj_name="error", wrap=True)
+        clayout.addWidget(self.card_error)
+        rlayout.addWidget(self.card)
+        self.card.hide()
+        splitter.addWidget(right)
+        splitter.setStretchFactor(1, 1)
+        layout.addWidget(splitter, 1)
 
-        self.listele()
+        self.refresh_list()
         self.installEventFilter(self)
 
-    def eventFilter(self, nesne, olay):
-        # pencere yeniden etkinleşince (kurulumdan dönünce) durumları tazele
-        if olay.type() == QEvent.Type.WindowActivate:
-            self.listele()
+    def eventFilter(self, obj, event):
+        # Refresh tool install statuses automatically when returning to the window
+        if event.type() == QEvent.Type.WindowActivate:
+            self.refresh_list()
         return False
 
-    def suzulmus(self):
-        kat = self.kategori.currentItem().text() if self.kategori.currentItem() else "Tümü"
-        aranan = self.ara.text().strip().lower()
-        d = self.durum.currentIndex()
-        sonuc = []
-        for a in ARACLAR:
-            if kat != "Tümü" and a.kategori != kat:
+    def filtered_tools(self):
+        cat = self.category_list.currentItem().text() if self.category_list.currentItem() else "All"
+        query = self.search.text().strip().lower()
+        status = self.status_filter.currentIndex()
+        results = []
+        for t in TOOLS:
+            if cat != "All" and t.category != cat:
                 continue
-            kurulu = a.yol() is not None
-            if d == 1 and not kurulu:
+            installed = t.path() is not None
+            if status == 1 and not installed:
                 continue
-            if d == 2 and kurulu:
+            if status == 2 and installed:
                 continue
-            if aranan and aranan not in a.ad.lower() and aranan not in a.aciklama.lower() \
-                    and aranan not in a.ikili.lower():
+            if query and query not in t.name.lower() and query not in t.description.lower() \
+                    and query not in t.binary.lower():
                 continue
-            sonuc.append(a)
-        return sonuc
+            results.append(t)
+        return results
 
-    def listele(self):
-        onceki = self.secili.id if self.secili else None
-        liste = self.suzulmus()
-        self.tablo.blockSignals(True)
-        self.tablo.clearSelection()
-        self.tablo.setRowCount(len(liste))
-        self._satir = liste
-        sec = None
-        for i, a in enumerate(liste):
-            kurulu = a.yol() is not None
-            for j, m in enumerate((a.ad, a.aciklama, "Kurulu" if kurulu else "Eksik")):
-                h = QTableWidgetItem(m)
-                h.setToolTip(m)
+    def refresh_list(self):
+        prev_id = self.selected.id if self.selected else None
+        items = self.filtered_tools()
+        self.table.blockSignals(True)
+        self.table.clearSelection()
+        self.table.setRowCount(len(items))
+        self._rows = items
+        selected_idx = None
+        for i, t in enumerate(items):
+            installed = t.path() is not None
+            for j, text in enumerate((t.name, t.description, "Installed" if installed else "Missing")):
+                cell = QTableWidgetItem(text)
+                cell.setToolTip(text)
                 if j == 2:
-                    h.setForeground(QColor("#5fd3a6" if kurulu else "#e0a060"))
-                self.tablo.setItem(i, j, h)
-            if a.id == onceki:
-                sec = i
-        self.tablo.blockSignals(False)
-        self.sayac.setText(f"{len(liste)} araç" if liste else "Bu ölçüte uyan araç yok.")
-        if sec is not None:
-            self.tablo.selectRow(sec)
+                    cell.setForeground(QColor("#5fd3a6" if installed else "#e0a060"))
+                self.table.setItem(i, j, cell)
+            if t.id == prev_id:
+                selected_idx = i
+        self.table.blockSignals(False)
+        self.counter.setText(f"{len(items)} tools" if items else "No tools match this filter.")
+        if selected_idx is not None:
+            self.table.selectRow(selected_idx)
         else:
-            self.secildi()
+            self.on_select()
 
-    def secildi(self):
-        satir = self.tablo.selectionModel().selectedRows()
-        self.secili = a = self._satir[satir[0].row()] if satir else None
-        self.kart.setVisible(a is not None)
-        self.k_hata.setText("")
-        if not a:
+    def on_select(self):
+        rows = self.table.selectionModel().selectedRows()
+        self.selected = t = self._rows[rows[0].row()] if rows else None
+        self.card.setVisible(t is not None)
+        self.card_error.setText("")
+        if not t:
             return
-        kurulu = a.yol() is not None
-        self.k_ad.setText(a.ad)
-        self.k_acik.setText(a.aciklama + ("" if kurulu else f"  (kurulu değil — paket: {a.apt_paketi()})"))
-        self.d_kur.setVisible(not kurulu)
-        self.d_calistir.setEnabled(kurulu)
-        self.d_yardim.setEnabled(kurulu and not a.gui)
-        self.ornek.blockSignals(True)
-        self.ornek.clear()
-        for etk, kom in a.ornekler:
-            self.ornek.addItem(etk, kom)
-        self.ornek.blockSignals(False)
-        self.ornek_secildi()
+        installed = t.path() is not None
+        self.card_name.setText(t.name)
+        self.card_desc.setText(t.description + ("" if installed else f"  (not installed — package: {t.apt_package()})"))
+        self.btn_install.setVisible(not installed)
+        self.btn_run.setEnabled(installed)
+        self.btn_help.setEnabled(installed and not t.gui)
+        self.preset.blockSignals(True)
+        self.preset.clear()
+        for label, cmd in t.examples:
+            self.preset.addItem(label, cmd)
+        self.preset.blockSignals(False)
+        self.on_preset_selected()
 
-    def ornek_secildi(self):
-        kom = self.ornek.currentData()
-        if kom is not None:
-            self.komut.setText(kom)
+    def on_preset_selected(self):
+        cmd = self.preset.currentData()
+        if cmd is not None:
+            self.command.setText(cmd)
 
-    def yardim(self):
-        a = self.secili
-        if a and a.yol():
-            terminalde_calistir(f"{a.ikili} --help 2>&1 | less")
+    def show_help(self):
+        t = self.selected
+        if t and t.path():
+            run_in_terminal(f"{t.binary} --help 2>&1 | less")
 
-    def calistir(self):
-        a = self.secili
-        if not a or not a.yol():
+    def run_tool(self):
+        t = self.selected
+        if not t or not t.path():
             return
-        kom = self.komut.text().strip()
-        if not kom:
-            self.k_hata.setText("Çalıştırılacak bir komut yok.")
+        cmd = self.command.text().strip()
+        if not cmd:
+            self.card_error.setText("No command to run.")
             return
-        if a.gui:
+        if t.gui:
             try:
-                subprocess.Popen(shlex.split(kom), start_new_session=True, cwd=Path.home(),
+                subprocess.Popen(shlex.split(cmd), start_new_session=True, cwd=Path.home(),
                                  stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                  stderr=subprocess.DEVNULL)
             except (OSError, ValueError) as e:
-                self.k_hata.setText(str(e))
+                self.card_error.setText(str(e))
             return
         try:
-            terminalde_calistir(kom)
+            run_in_terminal(cmd)
         except OSError as e:
-            self.k_hata.setText(str(e))
+            self.card_error.setText(str(e))
 
-    def kur(self):
-        a = self.secili
-        if not a:
+    def install_tool(self):
+        t = self.selected
+        if not t:
             return
-        # -y yok: apt değişiklikleri gösterip onay ister
-        terminalde_calistir(f"sudo apt-get install {shlex.quote(a.apt_paketi())}")
+        # No -y flag: apt displays package changes and asks for confirmation
+        run_in_terminal(f"sudo apt-get install {shlex.quote(t.apt_package())}")
 
 
 def main():
     os.umask(0o077)
-    uyg = QApplication(sys.argv)
-    uyg.setApplicationName(APP_ADI)
-    uyg.setStyle("Fusion")
-    uyg.setStyleSheet(STIL)
+    app = QApplication(sys.argv)
+    app.setApplicationName(APP_NAME)
+    app.setStyle("Fusion")
+    app.setStyleSheet(STYLE)
     if os.geteuid() == 0:
-        QMessageBox.critical(None, APP_ADI, "Bu uygulamayı root olarak değil, kendi kullanıcınızla açın.")
+        QMessageBox.critical(None, APP_NAME, "Do not run this application as root. Launch it with your regular user account.")
         return 1
-    p = Pencere()
-    p.show()
-    return uyg.exec()
+    win = MainWindow()
+    win.show()
+    return app.exec()
 
 
 if __name__ == "__main__":

@@ -1,38 +1,38 @@
-# Katkıda Bulunma Rehberi
+# Contributing Guide
 
-**Adli Bilişim Merkezi** projesine katkıda bulunmak istediğiniz için teşekkürler!
+Thank you for contributing to **Digital Forensics Hub**!
 
-## Yeni Bir Adli Bilişim Aracı Ekleme
+## Adding a New Forensics Tool
 
-Araçlar `app.py` içindeki `ARACLAR` listesinde `Arac(...)` veri sınıfı ile tanımlanır:
+Tools are declared in the `TOOLS` list inside `app.py` using the `Tool(...)` dataclass:
 
 ```python
-Arac(
-    id="arac_kimligi",
-    ad="Görünen Ad",
-    ikili="calistirilabilir_komut",
-    kategori="Dosya & Metaveri",
-    aciklama="Aracın ne işe yaradığına dair kısa ve anlaşılır açıklama.",
-    ornekler=[
-        ("Hazır komut etiketi", "calistirilabilir_komut --ornek dosya.bin"),
+Tool(
+    id="tool_id",
+    name="Display Name",
+    binary="executable_name",
+    category="Files & Metadata",
+    description="Concise description of what this tool does.",
+    examples=[
+        ("Preset command label", "executable_name --flag target.bin"),
     ],
-    gui=False,     # Grafik uygulama ise True
-    sudo=False,    # Yönetici yetkisi gerektiriyorsa True
-    paket="",      # apt paket adı ikili addan farklıysa belirtin
+    gui=False,      # True for graphical applications
+    sudo=False,     # True if elevated privileges are typically required
+    package="",     # Specify apt package name if different from binary
 )
 ```
 
-## Güvenlik İlkeleri
+## Security Principles
 
-Pull Request açarken aşağıdaki temel ilkelerin korunduğundan emin olun:
+When opening a Pull Request, please ensure these core guarantees are preserved:
 
-1. **Ağ portu açılmamalıdır:** Uygulama tamamen yerel çalışır.
-2. **Root olarak çalıştırılmamalıdır:** `sudo` gerektiren komutlar yalnızca kullanıcının gördüğü ve onayladığı terminal penceresinde çalışmalıdır.
-3. **Otomatik onaysız paket kurulumu (`apt-get install -y`) yapılmamalıdır:** Kullanıcı kurulacak paketleri terminalde görüp kendisi onaylamalıdır.
-4. **Hafif ve bağımlılıksız kalınmalıdır:** Yalnızca Python 3 standart kütüphanesi ve `PyQt6` kullanılır.
+1. **Zero network ports:** The launcher runs strictly locally with no embedded web server or telemetry.
+2. **Never run as root:** Commands needing `sudo` must execute inside an interactive user-visible terminal where the system prompts for the password.
+3. **No unattended package installs (`apt-get install -y`):** Users must see and explicitly confirm package installations.
+4. **Minimal footprint:** Keep dependencies limited to Python 3's standard library and `PyQt6`.
 
-## Gönderim Adımları
+## Submitting Changes
 
-1. Depoyu fork edin ve yeni bir dal oluşturun (`git checkout -b ozellik/yeni-arac`).
-2. Değişikliklerinizi test edin (`python3 app.py`).
-3. Açıklayıcı bir commit mesajı ile Pull Request açın.
+1. Fork the repository and create a feature branch (`git checkout -b feat/add-tool`).
+2. Test your changes locally (`python3 app.py`).
+3. Open a Pull Request with a clear summary of your changes.

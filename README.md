@@ -1,273 +1,273 @@
 <div align="center">
 
-![Adli Bilişim Merkezi Kapak Görseli](docs/images/banner.jpg)
+![Digital Forensics Hub Banner](docs/images/banner.svg)
 
-# Adli Bilişim Merkezi
+# Digital Forensics Hub
 
-**Kali Linux ve Debian/Ubuntu tabanlı sistemler için 33 temel adli bilişim aracını tek pencerede toplayan, hafif, yerel ve güvenli PyQt6 masaüstü başlatıcısı.**
+**A lightweight, local, zero-port PyQt6 desktop launcher that unifies 33 essential Kali & Linux digital forensics tools in a single distraction-free interface.**
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![PyQt6](https://img.shields.io/badge/GUI-PyQt6-41CD52?style=for-the-badge&logo=qt&logoColor=white)](https://riverbankcomputing.com/software/pyqt/)
 [![Platform](https://img.shields.io/badge/Platform-Kali%20%7C%20Debian%20%7C%20Ubuntu-557C94?style=for-the-badge&logo=kalilinux&logoColor=white)](https://www.kali.org/)
-[![Tools](https://img.shields.io/badge/Ara%C3%A7%20Say%C4%B1s%C4%B1-33%20Ara%C3%A7%20%2F%207%20Kategori-d2843c?style=for-the-badge)](#dahili-33-adli-bili%C5%9Fim-arac%C4%B1-katalo%C4%9Fu)
-[![License: MIT](https://img.shields.io/badge/Lisans-MIT-5fd3a6?style=for-the-badge)](LICENSE)
+[![Tools](https://img.shields.io/badge/Tools-33%20Tools%20%2F%207%20Categories-d2843c?style=for-the-badge)](#built-in-33-tool-forensics-catalog)
+[![License: MIT](https://img.shields.io/badge/License-MIT-5fd3a6?style=for-the-badge)](LICENSE)
 
-[Özellikler](#-özellikler) • [Ekran Görüntüleri](#-arayüz-ve-ekran-görüntüleri) • [Kurulum](#-hızlı-kurulum) • [Kullanım](#-adım-adım-kullanım-rehberi) • [Araç Kataloğu](#dahili-33-adli-bilişim-aracı-kataloğu) • [Güvenlik Modeli](#-çalışma-mimarisi-ve-güvenlik-modeli)
+[Features](#-features) • [Screenshots](#-interface--screenshots) • [Installation](#-quick-installation) • [Usage Guide](#-step-by-step-usage) • [Tool Catalog](#built-in-33-tool-forensics-catalog) • [Security Model](#-architecture--security-model)
 
 </div>
 
 ---
 
-## 🎯 Neden Adli Bilişim Merkezi?
+## 🎯 Why Digital Forensics Hub?
 
-Kali Linux ve benzeri güvenlik dağıtımlarında onlarca güçlü adli bilişim aracı (Sleuth Kit, Guymager, PhotoRec, ExifTool, Binwalk, YARA, RegRipper vb.) bulunur; ancak bu araçların doğru bayraklarını, paket adlarını ve kategorilerini her incelemede hatırlamak zaman alır.
+Kali Linux and Debian-based security distributions ship dozens of powerful digital forensics utilities (The Sleuth Kit, Guymager, PhotoRec, ExifTool, Binwalk, YARA, RegRipper, and more), yet remembering exact flags, package names, and categories during an investigation slows down analysis.
 
-**Adli Bilişim Merkezi**, tek bir hafif Python/PyQt6 betiği ile:
-- Sisteminizde **hangi araçların kurulu, hangilerinin eksik** olduğunu anında tespit eder,
-- **7 ana kategori altında 33 adli bilişim aracını** Türkçe açıklamalarıyla listeler,
-- Her araç için **hazır, düzenlenebilir komut şablonları** sunar,
-- Komutları doğrudan **etkileşimli terminalde** (veya GUI uygulamalarını doğrudan) çalıştırır,
-- Eksik araçları tek tıkla `sudo apt-get install` üzerinden **onaylı** olarak kurmanıza yardımcı olur.
+**Digital Forensics Hub** solves this with a single auditable Python/PyQt6 script that:
+- Automatically detects which forensic tools are **Installed** vs. **Missing** on your machine,
+- Organizes **33 essential tools across 7 forensic categories** with clear descriptions,
+- Provides **editable preset command templates** for every tool,
+- Launches CLI tools inside an **interactive local terminal** (and GUI apps directly),
+- Helps install missing packages via confirmed `sudo apt-get install` prompts.
 
 ---
 
-## ✨ Özellikler
+## ✨ Features
 
-| Özellik | Açıklama |
+| Feature | Description |
 | :--- | :--- |
-| **33 Hazır Adli Bilişim Aracı** | Disk imajlama, Sleuth Kit, dosya oyma (file carving), metaveri, hash, zararlı analiz ve Windows/tarayıcı yapıları tek çatı altında. |
-| **Otomatik Durum Algılama** | `/usr/bin`, `/usr/sbin`, `/sbin` ve `$PATH` dizinlerini tarayarak her aracı **Kurulu** (yeşil) veya **Eksik** (amber) olarak işaretler. |
-| **Anlık Arama & Filtreleme** | Araç adı, çalıştırılabilir komut adı, Türkçe açıklama, kategori ve kurulum durumuna (`Tümü` / `Kurulu` / `Eksik`) göre anında süzme. |
-| **Hazır Komut Şablonları** | Her araç seçildiğinde kullanıma hazır örnek komutlar gelir; çalıştırmadan önce dosya/disk yolunu kutucuktan düzenleyebilirsiniz. |
-| **Tek Tıkla Yardım (`--help`)** | CLI araçlarının yardım çıktısını doğrudan terminalde `less` ile açar. |
-| **Onaylı Paket Kurulumu** | Kurulu olmayan araçlar için `Kur` düğmesi görünür; kurulum sonrası pencereye döndüğünüzde durum listesi **otomatik tazelenir**. |
-| **Koyu Tema (Göz Yormayan Arayüz)** | Uzun adli inceleme oturumları için koyu lacivert/arduvaz (`#12171f`) ve amber (`#d2843c`) vurgulu sade tasarım. |
-| **Sıfır Ağ Portu, Root Olmadan Çalışma** | Arka planda sunucu/port açmaz; `root` olarak başlatılmayı reddeder. |
+| **33 Curated Forensics Tools** | Disk imaging, Sleuth Kit file system analysis, file carving, metadata inspection, hashing, malware rules, and Windows/browser artifacts in one hub. |
+| **Automatic Status Detection** | Scans `$PATH`, `/usr/sbin`, `/sbin`, and `/usr/local/sbin` to badge every tool as **Installed** (mint green) or **Missing** (amber). |
+| **Instant Search & Filtering** | Filter live by tool name, binary name, description, category, or install status (`All` / `Installed` / `Missing`). |
+| **Editable Preset Commands** | Selecting any tool populates ready-to-edit command templates so you only swap in your evidence path or device. |
+| **One-Click `--help` Viewer** | Opens CLI tool documentation right in your terminal via `less`. |
+| **Confirmed APT Installation** | Missing tools display an **Install** button; install status refreshes automatically when you return to the window. |
+| **Dark Forensic Theme** | Low-glare dark slate (`#12171f`) and warm amber (`#d2843c`) palette designed for long investigation sessions. |
+| **Zero Network Ports, Non-Root** | Never opens a listening port or local web server and explicitly refuses to launch as `root`. |
 
 ---
 
-## 🖼️ Arayüz ve Ekran Görüntüleri
+## 🖼️ Interface & Screenshots
 
-### 1. Ana Ekran — Tüm Kategoriler ve Kurulum Durumu
-Sol panelde 7 adli bilişim kategorisi, üstte anlık arama ve durum filtresi (`Tümü / Kurulu / Eksik`), ortada ise tüm araçların kısa açıklamaları ve sistemdeki kurulum durumları yer alır.
+### 1. Main Window — All 7 Categories & Live Status
+Browse all 33 tools at a glance with instant search, status filtering (`All` / `Installed` / `Missing`), and color-coded availability badges.
 
-![Ana Ekran](docs/images/01-ana-ekran.png)
+![Main Window](docs/images/01-main-screen.png)
 
-### 2. Araç Detay Kartı ve Hazır Komut Şablonları
-Listeden herhangi bir araca tıklandığında alt bölümde detay kartı açılır. **Hazır komut** açılır menüsünden bir senaryo seçebilir, **Komut** alanını kendi delil dosyanıza göre düzenleyebilir, **Yardım** ile belgelerine bakabilir veya **Çalıştır** ile doğrudan başlatabilirsiniz.
+### 2. Tool Details Card & Editable Preset Commands
+Clicking any tool reveals the action card at the bottom: switch between **Preset command** templates, customize the **Command** field for your evidence target, inspect **Help** (`--help`), or hit **Run**.
 
-![Araç Detay Kartı](docs/images/02-arac-detay.png)
+![Tool Details Card](docs/images/02-tool-details.png)
 
-### 3. Kategori Bazlı İnceleme (Örn. Dosya Sistemi — Sleuth Kit)
-Sol menüden yalnızca ilgili inceleme aşamasına odaklanabilirsiniz (örneğin `fls`, `icat`, `fsstat`, `mactime`, `tsk_recover` ve `Autopsy`).
+### 3. Category Filtering (e.g., File System — The Sleuth Kit)
+Focus on a single investigation phase such as Sleuth Kit analysis (`fls`, `icat`, `fsstat`, `mactime`, `tsk_recover`, and `Autopsy`).
 
-![Kategori Filtreleme](docs/images/03-kategori-sleuthkit.png)
+![Category Filtering](docs/images/03-category-sleuthkit.png)
 
-### 4. Anlık Arama ve Grafik (GUI) Araç Başlatma
-Üstteki arama çubuğuna `imaj`, `gps`, `silinmiş` veya bir araç adı yazdığınızda liste anında filtrelenir. `Guymager` ve `Autopsy` gibi grafik araçlar doğrudan kendi arayüzleriyle başlatılır.
+### 4. Live Search & Direct GUI Launching
+Type keywords such as `image`, `gps`, `deleted`, `hash`, or `registry` to filter instantly. GUI tools like `Guymager` and `Autopsy` launch directly without spawning an extra terminal.
 
-![Arama ve Filtreleme](docs/images/04-arama-filtreleme.png)
+![Search and Filtering](docs/images/04-search-filter.png)
 
 ---
 
-## 🔒 Çalışma Mimarisi ve Güvenlik Modeli
+## 🔒 Architecture & Security Model
 
-Adli bilişim ortamlarında araç başlatıcısının kendisinin saldırı yüzeyi oluşturmaması kritik önemdedir. Uygulama kasıtlı olarak sade ve denetlenebilir tek bir Python dosyası (`app.py`) olarak tasarlanmıştır.
+A forensic launcher must never introduce its own attack surface. Digital Forensics Hub is intentionally built as a single, readable Python file (`app.py`) with zero background daemons.
 
 ```mermaid
 flowchart LR
-    U["Kullanıcı (Normal Hesap)"] --> APP["Adli Bilişim Merkezi (PyQt6)\numask 0o077 • Root Reddi • Port Açmaz"]
-    APP --> CHK["PATH & /sbin Kontrolü\n(Kurulu / Eksik)"]
-    APP -->|"CLI Aracı veya Kur"| TERM["Sistem Terminali\n(x-terminal-emulator / qterminal)"]
-    APP -->|"GUI Aracı (Guymager, Autopsy)"| GUI["Doğrudan Grafik Uygulama"]
-    TERM -->|"sudo gerekiyorsa"| SUDO["Terminalde Parola İstemi\n(Uygulama parola tutmaz)"]
-    TERM -->|"Eksik paketse"| APT["sudo apt-get install paket\n(-y yok, kullanıcı onayı gerekir)"]
+    U["Regular User"] --> APP["Digital Forensics Hub (PyQt6)\numask 0o077 • Non-Root • Zero Ports"]
+    APP --> CHK["PATH & /sbin Check\n(Installed / Missing)"]
+    APP -->|"CLI Tool or Install"| TERM["System Terminal\n(x-terminal-emulator / qterminal)"]
+    APP -->|"GUI Tool (Guymager, Autopsy)"| GUI["Direct Graphical App"]
+    TERM -->|"If sudo required"| SUDO["Interactive Terminal sudo Prompt\n(App never handles passwords)"]
+    TERM -->|"If package missing"| APT["sudo apt-get install pkg\n(No -y flag; user confirms)"]
 ```
 
-### Temel Güvenlik Garantileri
-- **Root olarak çalışmaz:** `os.geteuid() == 0` kontrolü ile root olarak açılmayı engeller.
-- **Ağ portu açmaz:** Herhangi bir web sunucusu, API soketi veya telemetri bağlantısı yoktur.
-- **Parola saklamaz / iletmez:** `sudo` gerektiren komutlar (ör. `dc3dd`, `ddrescue`, `chkrootkit`) kullanıcının gördüğü yerel terminalde açılır ve parolayı doğrudan sistem `sudo` istemi sorar.
-- **Kısıtlı dosya izinleri:** Başlangıçta `os.umask(0o077)` uygular.
-- **Onaysız paket yüklemez:** `Kur` düğmesi `apt-get install -y` **kullanmaz**; kurulacak bağımlılıkları terminalde gösterip açık onayınızı ister.
+### Core Security Guarantees
+- **Refuses to run as root:** Checks `os.geteuid() == 0` at startup and exits safely if invoked as root.
+- **Zero network exposure:** Opens no TCP/UDP ports, sockets, or telemetry connections.
+- **Never stores or proxies passwords:** Tools requiring `sudo` (e.g., `dc3dd`, `ddrescue`, `chkrootkit`) run in your visible system terminal where standard `sudo` prompts you directly.
+- **Restrictive permissions:** Sets `os.umask(0o077)` on launch.
+- **No silent installs:** The **Install** button intentionally omits `-y` so you always review and confirm `apt-get` changes.
 
 ---
 
-## 🚀 Hızlı Kurulum
+## 🚀 Quick Installation
 
-### Gereksinimler
-- **İşletim Sistemi:** Kali Linux, Debian, Ubuntu veya Debian tabanlı Linux dağıtımı
-- **Python:** Python 3.10 veya üzeri
-- **Arayüz Kütüphanesi:** `PyQt6` (`python3-pyqt6`)
-- **Terminal:** `x-terminal-emulator` (Debian/Kali/Ubuntu varsayılanı) veya `qterminal`
+### Requirements
+- **OS:** Kali Linux, Debian, Ubuntu, or Debian-based Linux distributions
+- **Python:** Python 3.10+
+- **GUI Toolkit:** `PyQt6` (`python3-pyqt6`)
+- **Terminal:** `x-terminal-emulator` (Debian/Kali/Ubuntu default) or `qterminal`
 
-### 1. PyQt6 Bağımlılığını Kurun
+### 1. Install PyQt6
 ```bash
 sudo apt-get update
 sudo apt-get install -y python3-pyqt6
 ```
-*(Alternatif olarak sanal ortamda pip ile kurmak isterseniz: `pip install -r requirements.txt`)*
+*(Or install in a virtual environment with `pip install -r requirements.txt`)*
 
-### 2. Depoyu Klonlayın ve Kurulum Betiğini Çalıştırın
+### 2. Clone & Run the Installer
 ```bash
-git clone https://github.com/timetraveler2099/adli-bilisim-merkezi.git
-cd adli-bilisim-merkezi
+git clone https://github.com/timetraveler2099/digital-forensics-hub.git
+cd digital-forensics-hub
 ./install.sh
 ```
 
-> **Not:** `./install.sh` betiğini `sudo` ile **değil**, kendi normal kullanıcınızla çalıştırın. Betik:
-> - Uygulamayı `~/.local/share/adli-bilisim/app.py` konumuna kopyalar,
-> - Uygulama menüsüne (`~/.local/share/applications/adli-bilisim.desktop`) ekler,
-> - Masaüstünüzde (`~/Desktop` veya `~/Masaüstü`) çift tıklanabilir kısayol oluşturur.
+> **Note:** Run `./install.sh` as your **regular user** (not `sudo`). It will:
+> - Install `app.py` into `~/.local/share/digital-forensics-hub/app.py`,
+> - Create an application menu entry (`~/.local/share/applications/digital-forensics-hub.desktop`),
+> - Create a desktop shortcut (`~/Desktop/digital-forensics-hub.desktop`).
 
-### Kurulum Yapmadan Doğrudan Çalıştırma
+### Run Without Installing
 ```bash
 python3 app.py
 ```
 
-### Kaldırma
+### Uninstall
 ```bash
 ./uninstall.sh
 ```
-*(Kaldırma betiği yalnızca başlatıcıyı ve kısayolları siler; sisteminizdeki adli bilişim paketlerine dokunmaz.)*
+*(Only removes the launcher and desktop shortcuts; installed forensics packages remain untouched.)*
 
 ---
 
-## 📖 Adım Adım Kullanım Rehberi
+## 📖 Step-by-Step Usage
 
-1. **Başlatın:** Masaüstünüzdeki **Adli Bilişim Merkezi** simgesine çift tıklayın veya uygulama menüsünden açın.
-2. **Aracı Bulun:**
-   - Sol menüden bir kategori seçin (ör. *Dosya Kurtarma & Oyma*), **veya**
-   - Üst arama çubuğuna ne yapmak istediğinizi yazın (ör. `silinmiş`, `gps`, `hash`, `registry`, `imaj`).
-3. **Kurulum Durumunu Kontrol Edin:**
-   - Sağ üstteki açılır menüden **Eksik** seçeneğini seçerek sisteminizde henüz yüklü olmayan araçları görebilirsiniz.
-   - Eksik bir araca tıklayıp **Kur** düğmesine bastığınızda açılan terminalde `sudo apt-get install <paket>` çalışır. Kurulum bittikten sonra uygulama penceresine geri döndüğünüzde durum otomatik olarak **Kurulu** olur.
-4. **Komutu Düzenleyin ve Çalıştırın:**
-   - Alt karttaki **Hazır komut** listesinden senaryoyu seçin.
-   - **Komut** alanındaki örnek yolları (`/dev/sdX`, `imaj.dd`, `resim.jpg`, `klasor/`) gerçek delil yollarınızla değiştirin.
-   - **Çalıştır** düğmesine tıklayın. Terminal işlemi bitirdiğinde çıktıyı rahatça okuyabilmeniz için pencere hemen kapanmaz (`Kapatmak için bir tuşa basın...`).
-5. **Parametreleri İnceleyin:** Aracın tüm bayraklarını görmek için **Yardım** düğmesine basın (`<araç> --help | less`).
-
----
-
-## 🧰 Dahili 33 Adli Bilişim Aracı Kataloğu
-
-### 1. Disk & İmaj Alma (6 Araç)
-
-| Araç | Komut | APT Paketi | Yetki / Tip | Açıklama | Örnek Komut |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Guymager** | `guymager` | `guymager` | GUI • `sudo` | Grafik disk imajlama aracı (`dd`/`E01` + doğrulama hash'i). | `guymager` |
-| **dc3dd** | `dc3dd` | `dc3dd` | CLI • `sudo` | Hash doğrulamalı, ilerleme gösteren gelişmiş `dd`. | `sudo dc3dd if=/dev/sdX of=imaj.dd hash=sha256 log=imaj.log` |
-| **dcfldd** | `dcfldd` | `dcfldd` | CLI • `sudo` | Anlık hash hesaplayan adli `dd` türevi. | `sudo dcfldd if=/dev/sdX of=imaj.dd hash=sha256 hashlog=imaj.hash` |
-| **GNU ddrescue** | `ddrescue` | `gddrescue` | CLI • `sudo` | Hasarlı/okunamayan diskten azami veriyi kurtararak imaj alır. | `sudo ddrescue -d -r3 /dev/sdX imaj.dd imaj.map` |
-| **EWF Araçları (E01)** | `ewfacquire` | `ewf-tools` | CLI • `sudo` | EnCase `E01` formatında sıkıştırmalı, doğrulamalı imaj alır. | `sudo ewfacquire /dev/sdX` |
-| **mmls (bölüm tablosu)** | `mmls` | `sleuthkit` | CLI | Disk/imaj içindeki bölüm düzenini ve başlangıç sektörlerini listeler. | `mmls imaj.dd` |
-
-### 2. Dosya Sistemi — Sleuth Kit (6 Araç)
-
-| Araç | Komut | APT Paketi | Yetki / Tip | Açıklama | Örnek Komut |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **fls (dosya listesi)** | `fls` | `sleuthkit` | CLI | Dosya ve dizinleri (silinmiş olanlar dahil) listeler. | `fls -r -p imaj.dd` / `fls -r -d imaj.dd` |
-| **icat (dosya çıkar)** | `icat` | `sleuthkit` | CLI | Inode numarasından dosya içeriğini çıkarır. | `icat imaj.dd 12345 > kurtarilan.bin` |
-| **fsstat** | `fsstat` | `sleuthkit` | CLI | Dosya sistemi türü, blok boyutu ve yapısını gösterir. | `fsstat imaj.dd` |
-| **mactime (zaman çizelgesi)** | `mactime` | `sleuthkit` | CLI | `fls`/`ils` çıktısından MAC zaman damgası çizelgesi üretir. | `fls -r -m / imaj.dd > govde.txt && mactime -b govde.txt` |
-| **tsk_recover** | `tsk_recover` | `sleuthkit` | CLI | İmajdaki ayrılmış/silinmiş dosyaları klasöre kurtarır. | `tsk_recover imaj.dd kurtarilan/` |
-| **Autopsy** | `autopsy` | `autopsy` | GUI | Sleuth Kit için web tabanlı vaka yönetimi ve inceleme arayüzü. | `autopsy` |
-
-### 3. Dosya Kurtarma & Oyma (7 Araç)
-
-| Araç | Komut | APT Paketi | Yetki / Tip | Açıklama | Örnek Komut |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **PhotoRec** | `photorec` | `photorec` | CLI | Bozuk dosya sistemlerinde bile imza tabanlı etkileşimli kurtarma. | `photorec` |
-| **TestDisk** | `testdisk` | `testdisk` | CLI | Kaybolan disk bölümlerini ve önyükleme kayıtlarını kurtarır. | `testdisk` |
-| **Foremost** | `foremost` | `foremost` | CLI | Dosya başlık/altlık imzalarına göre veri oyma (file carving). | `foremost -i imaj.dd -o cikti/` |
-| **Scalpel** | `scalpel` | `scalpel` | CLI | Yapılandırılabilir, yüksek hızlı dosya oyma aracı. | `scalpel imaj.dd -o cikti/` |
-| **Magic Rescue** | `magicrescue` | `magicrescue` | CLI | Sihirli bayt kalıplarıyla aygıttan dosya kurtarır. | `magicrescue -r jpeg-jfif -d cikti/ imaj.dd` |
-| **bulk_extractor** | `bulk_extractor` | `bulk-extractor` | CLI | Dosya sistemini ayrıştırmadan e-posta, URL, kart vb. çıkarır. | `bulk_extractor -o cikti/ imaj.dd` |
-| **extundelete** | `extundelete` | `extundelete` | CLI • `sudo` | `ext3`/`ext4` dosya sistemlerinde silinmiş dosyaları kurtarır. | `sudo extundelete /dev/sdX1 --restore-all` |
-
-### 4. Dosya & Metaveri (5 Araç)
-
-| Araç | Komut | APT Paketi | Yetki / Tip | Açıklama | Örnek Komut |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **ExifTool** | `exiftool` | `exiftool` | CLI | Resim, belge ve medyadaki metaveriyi (GPS, cihaz, tarih) okur. | `exiftool resim.jpg` / `exiftool -gps:all -r klasor/` |
-| **Binwalk** | `binwalk` | `binwalk` | CLI | İkili/firmware dosyalarındaki gömülü içerikleri tarar ve çıkarır. | `binwalk firmware.bin` / `binwalk -e firmware.bin` |
-| **xxd (hex döküm)** | `xxd` | `xxd` | CLI | Dosyanın onaltılık (hex) dökümünü görüntüler. | `xxd -l 256 dosya.bin` |
-| **strings** | `strings` | `binutils` | CLI | İkili dosyalardaki okunabilir metin dizilerini çıkarır. | `strings -n 6 dosya.bin` |
-| **hexedit** | `hexedit` | `hexedit` | CLI | Terminalde dosyaları onaltılık olarak inceler ve düzenler. | `hexedit dosya.bin` |
-
-### 5. Hash & Bütünlük (2 Araç)
-
-| Araç | Komut | APT Paketi | Yetki / Tip | Açıklama | Örnek Komut |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **md5deep/hashdeep** | `md5deep` | `md5deep` | CLI | Klasörleri özyinelemeli hash'ler ve bilinen kümelerle karşılaştırır. | `md5deep -r klasor/` / `hashdeep -r klasor/` |
-| **sha256sum** | `sha256sum` | `coreutils` | CLI | Delil dosyasının SHA-256 bütünlük özetini hesaplar. | `sha256sum imaj.dd` |
-
-### 6. Kötü Amaçlı Yazılım & Kural (3 Araç)
-
-| Araç | Komut | APT Paketi | Yetki / Tip | Açıklama | Örnek Komut |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **YARA** | `yara` | `yara` | CLI | Kural tabanlı kalıp eşleştirmeyle zararlı/gösterge (IOC) tarar. | `yara -r kurallar.yar klasor/` |
-| **chkrootkit** | `chkrootkit` | `chkrootkit` | CLI • `sudo` | Sistemde bilinen rootkit izlerini kontrol eder. | `sudo chkrootkit` |
-| **ClamAV (clamscan)** | `clamscan` | `clamav` | CLI | Dosya ve klasörleri antivirüs imzalarıyla tarar. | `clamscan -r --infected klasor/` |
-
-### 7. Windows & Tarayıcı Yapıları (4 Araç)
-
-| Araç | Komut | APT Paketi | Yetki / Tip | Açıklama | Örnek Komut |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **RegRipper** | `regripper` | `regripper` | CLI | Windows kayıt defteri (registry) kovanlarından adli veri çıkarır. | `regripper -r NTUSER.DAT -f ntuser` |
-| **pasco (IE geçmişi)** | `pasco` | `pasco` | CLI | Internet Explorer `index.dat` geçmiş dosyalarını CSV'ye çevirir. | `pasco index.dat > gecmis.csv` |
-| **Vinetto (Thumbs.db)** | `vinetto` | `vinetto` | CLI | Windows `Thumbs.db` küçük resim önbelleğinden görselleri çıkarır. | `vinetto -o cikti/ Thumbs.db` |
-| **Dumpzilla** | `dumpzilla` | `dumpzilla` | CLI | Firefox profilinden geçmiş, çerez, indirme ve form verilerini çıkarır. | `dumpzilla ~/.mozilla/firefox/PROFIL.default` |
+1. **Launch:** Double-click the **Digital Forensics Hub** desktop icon or open it from your application menu.
+2. **Locate a Tool:**
+   - Pick a category from the left sidebar (e.g., *File Recovery & Carving*), **or**
+   - Type a keyword in the top search bar (`deleted`, `gps`, `hash`, `registry`, `image`).
+3. **Install Missing Tools:**
+   - Switch the top-right status dropdown to **Missing** to see tools not yet present on your system.
+   - Select any missing tool and click **Install** to run `sudo apt-get install <package>` in a terminal. Once you switch back to the hub window, the status updates automatically.
+4. **Customize & Run:**
+   - Choose a scenario from **Preset command**.
+   - Replace sample placeholders (`/dev/sdX`, `image.dd`, `photo.jpg`, `folder/`) with your actual evidence paths.
+   - Click **Run**. After a CLI command finishes, the terminal pauses (`Press any key to close...`) so output stays visible.
+5. **Inspect Flags:** Click **Help** on any installed CLI tool to browse `<tool> --help | less`.
 
 ---
 
-## ⚠️ Adli Bilişim İlkeleri ve Yasal Uyarı
+## 🧰 Built-In 33-Tool Forensics Catalog
 
-- **Asıl delil üzerinde çalışmayın:** İncelemelerinizi her zaman orijinal medyanın yazma korumalı (write-blocker) bir kopyası / adli imajı (`dd`, `E01`) üzerinde gerçekleştirin.
-- **Bütünlüğü doğrulayın:** İmaj alma öncesi ve sonrasında `sha256sum` veya `hashdeep` ile delil bütünlüğünü kayıt altına alın.
-- **`/dev/sdX` yollarını mutlaka kontrol edin:** Disk imajlama komutlarını çalıştırmadan önce `lsblk` ile kaynak diski doğrulayın.
-- **Yasal kullanım:** Bu araç seti yalnızca kendi sistemlerinizde, eğitim/laboratuvar ortamlarında veya açık yazılı yetkiye sahip olduğunuz adli incelemelerde kullanılmalıdır.
+### 1. Disk & Imaging (6 Tools)
+
+| Tool | Binary | APT Package | Mode / Privs | Purpose | Example Command |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Guymager** | `guymager` | `guymager` | GUI • `sudo` | Graphical disk imager (`dd`/`E01`) with hash verification. | `guymager` |
+| **dc3dd** | `dc3dd` | `dc3dd` | CLI • `sudo` | Forensically enhanced `dd` with inline hashing & progress. | `sudo dc3dd if=/dev/sdX of=image.dd hash=sha256 log=image.log` |
+| **dcfldd** | `dcfldd` | `dcfldd` | CLI • `sudo` | Forensic `dd` variant computing hashes on the fly. | `sudo dcfldd if=/dev/sdX of=image.dd hash=sha256 hashlog=image.hash` |
+| **GNU ddrescue** | `ddrescue` | `gddrescue` | CLI • `sudo` | Rescues maximum readable data from damaged/failing drives. | `sudo ddrescue -d -r3 /dev/sdX image.dd image.map` |
+| **EWF Tools (E01)** | `ewfacquire` | `ewf-tools` | CLI • `sudo` | Acquires compressed, hash-verified EnCase `E01` images. | `sudo ewfacquire /dev/sdX` |
+| **mmls (partition table)** | `mmls` | `sleuthkit` | CLI | Lists partition layouts and starting sector offsets. | `mmls image.dd` |
+
+### 2. File System — The Sleuth Kit (6 Tools)
+
+| Tool | Binary | APT Package | Mode / Privs | Purpose | Example Command |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **fls (file listing)** | `fls` | `sleuthkit` | CLI | Lists files and directories including deleted entries. | `fls -r -p image.dd` / `fls -r -d image.dd` |
+| **icat (extract inode)** | `icat` | `sleuthkit` | CLI | Extracts raw file contents by inode number. | `icat image.dd 12345 > recovered.bin` |
+| **fsstat** | `fsstat` | `sleuthkit` | CLI | Displays file system type, block size, and metadata layout. | `fsstat image.dd` |
+| **mactime (timeline)** | `mactime` | `sleuthkit` | CLI | Builds a MAC timestamp timeline from `fls`/`ils` bodyfiles. | `fls -r -m / image.dd > body.txt && mactime -b body.txt` |
+| **tsk_recover** | `tsk_recover` | `sleuthkit` | CLI | Recovers unallocated (deleted) files from an image to disk. | `tsk_recover image.dd recovered/` |
+| **Autopsy** | `autopsy` | `autopsy` | GUI | Web-based graphical interface for case management & analysis. | `autopsy` |
+
+### 3. File Recovery & Carving (7 Tools)
+
+| Tool | Binary | APT Package | Mode / Privs | Purpose | Example Command |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **PhotoRec** | `photorec` | `photorec` | CLI | Signature-based interactive file recovery on damaged volumes. | `photorec` |
+| **TestDisk** | `testdisk` | `testdisk` | CLI | Recovers lost partitions and repairs non-booting disks. | `testdisk` |
+| **Foremost** | `foremost` | `foremost` | CLI | Carves files using header/footer byte signatures. | `foremost -i image.dd -o output/` |
+| **Scalpel** | `scalpel` | `scalpel` | CLI | Fast, configurable file carving engine. | `scalpel image.dd -o output/` |
+| **Magic Rescue** | `magicrescue` | `magicrescue` | CLI | Recovers files from block devices via magic byte patterns. | `magicrescue -r jpeg-jfif -d output/ image.dd` |
+| **bulk_extractor** | `bulk_extractor` | `bulk-extractor` | CLI | Extracts emails, URLs, and artifacts without FS parsing. | `bulk_extractor -o output/ image.dd` |
+| **extundelete** | `extundelete` | `extundelete` | CLI • `sudo` | Recovers deleted files from `ext3`/`ext4` file systems. | `sudo extundelete /dev/sdX1 --restore-all` |
+
+### 4. Files & Metadata (5 Tools)
+
+| Tool | Binary | APT Package | Mode / Privs | Purpose | Example Command |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **ExifTool** | `exiftool` | `exiftool` | CLI | Reads/writes metadata (GPS, camera/device, dates) in files. | `exiftool photo.jpg` / `exiftool -gps:all -r folder/` |
+| **Binwalk** | `binwalk` | `binwalk` | CLI | Scans and extracts embedded files from firmware/binaries. | `binwalk firmware.bin` / `binwalk -e firmware.bin` |
+| **xxd (hex dump)** | `xxd` | `xxd` | CLI | Prints hexadecimal dumps of binary files. | `xxd -l 256 file.bin` |
+| **strings** | `strings` | `binutils` | CLI | Extracts printable character sequences from binaries. | `strings -n 6 file.bin` |
+| **hexedit** | `hexedit` | `hexedit` | CLI | Interactive terminal hexadecimal/ASCII viewer & editor. | `hexedit file.bin` |
+
+### 5. Hashing & Integrity (2 Tools)
+
+| Tool | Binary | APT Package | Mode / Privs | Purpose | Example Command |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **md5deep / hashdeep** | `md5deep` | `md5deep` | CLI | Recursively hashes directories and audits known hash sets. | `md5deep -r folder/` / `hashdeep -r folder/` |
+| **sha256sum** | `sha256sum` | `coreutils` | CLI | Computes SHA-256 cryptographic integrity digests. | `sha256sum image.dd` |
+
+### 6. Malware & Rules (3 Tools)
+
+| Tool | Binary | APT Package | Mode / Privs | Purpose | Example Command |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **YARA** | `yara` | `yara` | CLI | Rule-based pattern matching for malware and IOC hunting. | `yara -r rules.yar folder/` |
+| **chkrootkit** | `chkrootkit` | `chkrootkit` | CLI • `sudo` | Checks the local system for known rootkit indicators. | `sudo chkrootkit` |
+| **ClamAV (clamscan)** | `clamscan` | `clamav` | CLI | Antivirus signature scanning for files and directories. | `clamscan -r --infected folder/` |
+
+### 7. Windows & Browser Artifacts (4 Tools)
+
+| Tool | Binary | APT Package | Mode / Privs | Purpose | Example Command |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **RegRipper** | `regripper` | `regripper` | CLI | Extracts forensic artifacts from Windows Registry hives. | `regripper -r NTUSER.DAT -f ntuser` |
+| **pasco (IE history)** | `pasco` | `pasco` | CLI | Parses Internet Explorer `index.dat` history into CSV. | `pasco index.dat > history.csv` |
+| **Vinetto (Thumbs.db)** | `vinetto` | `vinetto` | CLI | Extracts cached thumbnails from Windows `Thumbs.db` files. | `vinetto -o output/ Thumbs.db` |
+| **Dumpzilla** | `dumpzilla` | `dumpzilla` | CLI | Extracts Firefox history, cookies, downloads, and forms. | `dumpzilla ~/.mozilla/firefox/PROFILE.default` |
 
 ---
 
-## 📁 Proje Yapısı
+## ⚠️ Forensic Best Practices & Legal Notice
+
+- **Never work on original evidence:** Always perform investigations on a write-blocked forensic copy (`dd` or `E01`).
+- **Verify chain-of-custody hashes:** Compute and record `sha256sum` or `hashdeep` digests before and after acquisition.
+- **Double-check `/dev/sdX` paths:** Always verify block devices with `lsblk` before running disk imaging commands.
+- **Authorized use only:** Use this toolset strictly on systems you own, in lab/educational environments, or under explicit written authorization.
+
+---
+
+## 📁 Project Structure
 
 ```text
-adli-bilisim-merkezi/
-├── app.py                     # Ana PyQt6 uygulaması (33 araç, 7 kategori)
-├── install.sh                 # Yerel kullanıcı kurulum ve masaüstü kısayol betiği
-├── uninstall.sh               # Temiz kaldırma betiği
-├── adli-bilisim.desktop.in    # XDG masaüstü başlatıcı şablonu
-├── requirements.txt           # Python bağımlılığı (PyQt6)
-├── CONTRIBUTING.md            # Yeni araç ekleme ve katkı rehberi
-├── LICENSE                    # MIT Lisansı
+digital-forensics-hub/
+├── app.py                           # Main PyQt6 application (33 tools, 7 categories)
+├── install.sh                       # Per-user installer & desktop shortcut generator
+├── uninstall.sh                     # Clean uninstaller
+├── digital-forensics-hub.desktop.in # XDG desktop entry template
+├── requirements.txt                 # Python dependency (PyQt6)
+├── CONTRIBUTING.md                  # Guide for adding tools & contributing
+├── LICENSE                          # MIT License
 └── docs/
     └── images/
-        ├── banner.jpg                  # Proje kapak görseli
-        ├── 01-ana-ekran.png            # Ana pencere ekran görüntüsü
-        ├── 02-arac-detay.png           # Araç detay ve hazır komut kartı
-        ├── 03-kategori-sleuthkit.png   # Kategori filtresi görünümü
-        └── 04-arama-filtreleme.png     # Anlık arama ve GUI aracı görünümü
+        ├── banner.svg               # Project hero banner
+        ├── 01-main-screen.png       # Main window screenshot
+        ├── 02-tool-details.png      # Tool detail & preset command card
+        ├── 03-category-sleuthkit.png# Category filter view
+        └── 04-search-filter.png     # Live search & GUI tool view
 ```
 
 ---
 
-## 🛠️ Sorun Giderme
+## 🛠️ Troubleshooting
 
 - **`ModuleNotFoundError: No module named 'PyQt6'`:**
-  `sudo apt-get install -y python3-pyqt6` komutunu çalıştırın.
-- **`Terminal programı bulunamadı.` uyarısı:**
-  Sistemde `x-terminal-emulator` veya `qterminal` tanımlı olmalıdır. `sudo update-alternatives --config x-terminal-emulator` ile varsayılan terminalinizi seçebilirsiniz.
-- **Masaüstü kısayolu açılırken "Güvenilmiyor" uyarısı (XFCE/GNOME):**
-  Kısayola sağ tıklayıp **"Başlatmaya İzin Ver / Allow Launching"** seçeneğini işaretleyin veya `chmod +x ~/Desktop/adli-bilisim.desktop` komutunu çalıştırın.
+  Install via `sudo apt-get install -y python3-pyqt6`.
+- **`No terminal emulator found`:**
+  Configure your default terminal with `sudo update-alternatives --config x-terminal-emulator` or install `qterminal`.
+- **Desktop shortcut shows an "Untrusted" prompt (XFCE/GNOME):**
+  Right-click the icon and choose **"Allow Launching"**, or run `chmod +x ~/Desktop/digital-forensics-hub.desktop`.
 
 ---
 
-## 🤝 Katkıda Bulunma
+## 🤝 Contributing
 
-Yeni adli bilişim araçları, hazır komut şablonları veya hata düzeltmeleri için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına göz atabilir ve Pull Request gönderebilirsiniz.
+Contributions for new forensic tools, command presets, or improvements are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
 
-## 📄 Lisans
+## 📄 License
 
-Bu proje [MIT Lisansı](LICENSE) ile lisanslanmıştır.
+Released under the [MIT License](LICENSE).
